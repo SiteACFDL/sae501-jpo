@@ -1,0 +1,13 @@
+package fr.mmi.jpo.dto;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record FormationRequest(
+        @NotBlank(message = "L'intitulé est obligatoire") @Size(max = 150) String intitule,
+        String description,
+        @NotBlank(message = "Le niveau est obligatoire") @Size(max = 50) String niveau,
+        @Min(value = 1, message = "Durée minimum : 1 an") @Max(value = 8, message = "Durée maximum : 8 ans") int dureeAnnees) {
+}
