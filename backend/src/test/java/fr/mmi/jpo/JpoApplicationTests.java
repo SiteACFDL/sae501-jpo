@@ -1,6 +1,7 @@
 package fr.mmi.jpo;
 
 import com.jayway.jsonpath.JsonPath;
+import fr.mmi.jpo.config.DonneesInitiales;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,9 @@ class JpoApplicationTests {
 
     @Autowired
     private WebApplicationContext context;
+
+    @Autowired
+    private DonneesInitiales donneesInitiales;
 
     private MockMvc mvc;
     private int compteur = 0;
@@ -96,6 +100,75 @@ class JpoApplicationTests {
         mvc.perform(get("/api/admin/stats")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/stats").session(creerCompte())).andExpect(status().isForbidden());
         mvc.perform(get("/api/admin/stats").session(connecterAdmin())).andExpect(status().isOk());
+    }
+
+    private void modifierCompte(MockHttpSession admin, Number id, String username, String email, String role, int statut) throws Exception {
+        String json = """
+                {"username":"%s","nom":"Dupont","prenom":"Lea","email":"%s","role":"%s"}
+                """.formatted(username, email, role);
+        mvc.perform(put("/api/admin/utilisateurs/" + id).session(admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().is(statut));
+    }
+
+    // un changement de rôle ou d'identifiant doit marcher sans se reconnecter
+    @Test
+    void compteModifiePendantLaSession() throws Exception {
+        MockHttpSession admin = connecterAdmin();
+        MockHttpSession session = creerCompte();
+        String moi = mvc.perform(get("/api/auth/me").session(session)).andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(moi, "$.id");
+        String username = JsonPath.read(moi, "$.username");
+        String email = JsonPath.read(moi, "$.email");
+
+        modifierCompte(admin, id, username, email, "ADMIN", 200);
+        mvc.perform(get("/api/admin/stats").session(session)).andExpect(status().isOk());
+        modifierCompte(session, id, username + "b", email, "ADMIN", 200);
+        mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username + "b"));
+
+        modifierCompte(admin, id, username, email, "VISITEUR", 200);
+        mvc.perform(get("/api/admin/stats").session(session)).andExpect(status().isForbidden());
+
+        modifierCompte(admin, id, "léa test", email, "VISITEUR", 400);
+        modifierCompte(admin, id, username, "a".repeat(60) + "@" + "b.".repeat(60) + "fr", "VISITEUR", 400);
+
+        mvc.perform(delete("/api/admin/utilisateurs/" + id).session(admin)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isUnauthorized());
+    }
+
+    // le site doit redémarrer même si l'admin a changé son identifiant
+    @Test
+    void redemarrageAvecAdminRenomme() throws Exception {
+        MockHttpSession admin = connecterAdmin();
+        String moi = mvc.perform(get("/api/auth/me").session(admin)).andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(moi, "$.id");
+        String email = JsonPath.read(moi, "$.email");
+
+        modifierCompte(admin, id, "responsable", email, "ADMIN", 200);
+        try {
+            donneesInitiales.run();
+            mvc.perform(get("/api/admin/utilisateurs?q=jpo-mmi").session(admin)).andExpect(jsonPath("$.length()").value(1));
+        } finally {
+            modifierCompte(admin, id, "admin", email, "ADMIN", 200);
+        }
+    }
+
+    // ouvrir un questionnaire sans répondre ne doit pas bloquer sa modification
+    @Test
+    void questionnaireOuvertEncoreModifiable() throws Exception {
+        MockHttpSession admin = connecterAdmin();
+        String json = """
+                {"titre":"Quiz test","evenementId":%d,"questions":[{"libelle":"Q1","reponses":["a","b"]}]}
+                """.formatted(creerEvenement(admin, 10));
+        MvcResult r = mvc.perform(post("/api/admin/quiz").session(admin).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated()).andReturn();
+        Number id = JsonPath.read(r.getResponse().getContentAsString(), "$.id");
+
+        mvc.perform(post("/api/quiz/" + id + "/participer").session(creerCompte())).andExpect(status().isOk());
+        mvc.perform(put("/api/admin/quiz/" + id).session(admin).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isOk());
     }
 
     @Test
