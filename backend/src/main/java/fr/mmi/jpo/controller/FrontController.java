@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class FrontController {
 
-    @GetMapping({"/programme/**", "/formations", "/autour", "/direct", "/connexion", "/mon-espace", "/quiz/**", "/admin/**"})
+    @GetMapping({"/programme/**", "/formations", "/autour", "/direct", "/connexion", "/installation-ar", "/donnees-personnelles", "/mon-espace", "/quiz/**", "/admin/**"})
     public String index() {
         return "forward:/index.html";
     }

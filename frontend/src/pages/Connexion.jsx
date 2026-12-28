@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 
 export default function Connexion() {
@@ -70,6 +70,11 @@ export default function Connexion() {
           <button className="btn" disabled={envoi} style={{ width: '100%' }}>
             {envoi ? 'Patientez...' : mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}
           </button>
+          {mode === 'inscription' && (
+            <p className="meta">
+              Vos informations servent à gérer votre compte et vos inscriptions à la JPO. <Link to="/donnees-personnelles">Données personnelles</Link>
+            </p>
+          )}
         </form>
       </div>
     </div>

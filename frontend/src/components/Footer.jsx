@@ -18,6 +18,7 @@ export default function Footer() {
               <Link to="/formations">Formations</Link><br />
               <Link to="/autour">Autour de l'IUT</Link><br />
               <Link to="/direct">En direct</Link><br />
+              <Link to="/installation-ar">Réalité augmentée</Link><br />
               <Link to="/connexion">S'inscrire</Link>
             </p>
           </div>
@@ -30,7 +31,10 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <div className="footer-bas">SAÉ 501 - Application de gestion de la JPO du département MMI</div>
+        <div className="footer-bas">
+          SAÉ 501 - Application de gestion de la JPO du département MMI
+          <br /><Link to="/donnees-personnelles">Données personnelles</Link>
+        </div>
       </div>
     </footer>
   )

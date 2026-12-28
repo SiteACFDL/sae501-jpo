@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { TRANSPORTS, TYPES_BAC, TYPES_PUBLIC } from '../utils'
 
@@ -66,6 +67,9 @@ export default function FormulaireInscription({ evenementId, utilisateur, onInsc
         </select>
       </div>
       <button className="btn btn-vert" disabled={envoi}>{envoi ? 'Envoi...' : "Je m'inscris"}</button>
+      <p className="meta">
+        Ces informations servent à gérer votre inscription et aux statistiques de la JPO. <Link to="/donnees-personnelles">Données personnelles</Link>
+      </p>
     </form>
   )
 }

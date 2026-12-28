@@ -9,7 +9,7 @@ export default function Header() {
   const [defile, setDefile] = useState(false)
   const navigate = useNavigate()
 
-  // ombre sous le menu quand on descend dans la page
+  
   useEffect(() => {
     const surDefilement = () => setDefile(window.scrollY > 10)
     window.addEventListener('scroll', surDefilement)
@@ -44,6 +44,7 @@ export default function Header() {
           <NavLink to="/formations" onClick={fermer}>Formations</NavLink>
           <NavLink to="/autour" onClick={fermer}>Autour de l'IUT</NavLink>
           {!estAdmin && <NavLink to="/direct" onClick={fermer}>En direct</NavLink>}
+          <NavLink to="/installation-ar" onClick={fermer}>Visite AR</NavLink>
           {user && <NavLink to="/mon-espace" onClick={fermer}>Mon espace</NavLink>}
           {estAdmin && <NavLink to="/admin" onClick={fermer}>Administration</NavLink>}
           {user ? (

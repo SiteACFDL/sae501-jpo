@@ -10,6 +10,8 @@ import Formations from './pages/Formations'
 import Autour from './pages/Autour'
 import EnDirect from './pages/EnDirect'
 import Connexion from './pages/Connexion'
+import InstallationAR from './pages/InstallationAR'
+import DonneesPersonnelles from './pages/DonneesPersonnelles'
 import MonEspace from './pages/MonEspace'
 import QuizPage from './pages/QuizPage'
 import AdminLayout from './pages/admin/AdminLayout'
@@ -52,6 +54,8 @@ export default function App() {
           <Route path="/autour" element={<Autour />} />
           <Route path="/direct" element={<EnDirect />} />
           <Route path="/connexion" element={<Connexion />} />
+          <Route path="/installation-ar" element={<InstallationAR />} />
+          <Route path="/donnees-personnelles" element={<DonneesPersonnelles />} />
           <Route path="/mon-espace" element={<RouteConnectee><MonEspace /></RouteConnectee>} />
           <Route path="/quiz/:id" element={<RouteConnectee><QuizPage /></RouteConnectee>} />
 
