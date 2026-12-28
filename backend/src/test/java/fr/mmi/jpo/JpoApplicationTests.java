@@ -14,6 +14,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -155,5 +156,58 @@ class JpoApplicationTests {
         mvc.perform(post("/api/participations/" + participationId + "/soumettre").session(utilisateur)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"reponses\":[" + toutes + "]}"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void sondageEnDirect() throws Exception {
+        MockHttpSession admin = connecterAdmin();
+        MvcResult cree = mvc.perform(post("/api/admin/sondages").session(admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"Quel atelier préférez-vous ?\",\"choix\":[\"Web\",\"Vidéo\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.ouvert").value(false))
+                .andReturn();
+        String body = cree.getResponse().getContentAsString();
+        Number id = JsonPath.read(body, "$.id");
+        Number choixId = JsonPath.read(body, "$.choix[0].id");
+        String vote = "{\"choixId\":" + choixId + "}";
+        MockHttpSession visiteur = new MockHttpSession();
+
+        // pas encore lancé
+        mvc.perform(post("/api/sondages/" + id + "/voter").session(visiteur)
+                        .contentType(MediaType.APPLICATION_JSON).content(vote))
+                .andExpect(status().isConflict());
+
+        // une page ouverte reçoit le lancement puis le vote
+        MvcResult direct = mvc.perform(get("/api/sondages/direct")).andExpect(status().isOk()).andReturn();
+        mvc.perform(post("/api/admin/sondages/" + id + "/lancer").session(admin)).andExpect(status().isOk());
+
+        mvc.perform(post("/api/sondages/" + id + "/voter").session(visiteur)
+                        .contentType(MediaType.APPLICATION_JSON).content(vote))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalVotes").value(1))
+                .andExpect(jsonPath("$.choix[0].nbVotes").value(1));
+        String recu = direct.getResponse().getContentAsString();
+        assertTrue(recu.contains("\"totalVotes\":0") && recu.contains("\"totalVotes\":1"));
+
+        // une seule réponse par personne
+        mvc.perform(post("/api/sondages/" + id + "/voter").session(visiteur)
+                        .contentType(MediaType.APPLICATION_JSON).content(vote))
+                .andExpect(status().isConflict());
+        mvc.perform(get("/api/sondages/en-cours").session(visiteur)).andExpect(jsonPath("$.dejaVote").value(true));
+
+        mvc.perform(post("/api/admin/sondages/" + id + "/terminer").session(admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/sondages/en-cours")).andExpect(jsonPath("$.sondage").isEmpty());
+    }
+
+    @Test
+    void sondageReserveAdmin() throws Exception {
+        String json = "{\"question\":\"Test ?\",\"choix\":[\"Oui\",\"Non\"]}";
+        mvc.perform(post("/api/admin/sondages").session(creerCompte())
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/api/admin/sondages").session(connecterAdmin())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Test ?\",\"choix\":[\"Oui\"]}"))
+                .andExpect(status().isBadRequest());
     }
 }
