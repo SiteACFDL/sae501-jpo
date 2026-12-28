@@ -138,6 +138,42 @@ class JpoApplicationTests {
         mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void adminCreeEtModifieUnParticipant() throws Exception {
+        MockHttpSession admin = connecterAdmin();
+        String username = "surplace" + System.nanoTime();
+        String debut = "{\"username\":\"" + username + "\",\"nom\":\"Martin\",\"prenom\":\"Zoe\",\"email\":\"" + username + "@test.fr\",\"role\":\"VISITEUR\"";
+        String complet = debut + ",\"typePublic\":\"Lycéen\",\"typeBac\":\"Général\",\"distanceKm\":12.5,\"transport\":\"Train\",\"password\":\"motdepasse1\"}";
+
+        // le mot de passe est obligatoire et un visiteur n'a pas le droit de créer un compte ici
+        mvc.perform(post("/api/admin/utilisateurs").session(admin).contentType(MediaType.APPLICATION_JSON).content(debut + "}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/admin/utilisateurs").session(creerCompte()).contentType(MediaType.APPLICATION_JSON).content(complet))
+                .andExpect(status().isForbidden());
+
+        MvcResult r = mvc.perform(post("/api/admin/utilisateurs").session(admin).contentType(MediaType.APPLICATION_JSON).content(complet))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.typeBac").value("Général"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andReturn();
+        Number id = JsonPath.read(r.getResponse().getContentAsString(), "$.id");
+        mvc.perform(post("/api/admin/utilisateurs").session(admin).contentType(MediaType.APPLICATION_JSON).content(complet))
+                .andExpect(status().isConflict());
+
+        mvc.perform(put("/api/admin/utilisateurs/" + id).session(admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(debut + ",\"typePublic\":\"Parent\",\"typeBac\":\"\",\"distanceKm\":30,\"transport\":\"Voiture\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.typePublic").value("Parent"))
+                .andExpect(jsonPath("$.typeBac").isEmpty())
+                .andExpect(jsonPath("$.distanceKm").value(30.0))
+                .andExpect(jsonPath("$.transport").value("Voiture"));
+
+        // la modification ne change pas le mot de passe
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"motdepasse1\"}"))
+                .andExpect(status().isOk());
+    }
+
     // le site doit redémarrer même si l'admin a changé son identifiant
     @Test
     void redemarrageAvecAdminRenomme() throws Exception {

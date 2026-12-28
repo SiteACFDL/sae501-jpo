@@ -9,6 +9,7 @@ import fr.mmi.jpo.security.UtilisateurConnecte;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -22,12 +23,14 @@ public class UtilisateurController {
     private final UtilisateurRepository utilisateurRepository;
     private final InscriptionRepository inscriptionRepository;
     private final UtilisateurConnecte utilisateurConnecte;
+    private final PasswordEncoder passwordEncoder;
 
     public UtilisateurController(UtilisateurRepository utilisateurRepository, InscriptionRepository inscriptionRepository,
-                              UtilisateurConnecte utilisateurConnecte) {
+                              UtilisateurConnecte utilisateurConnecte, PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
         this.inscriptionRepository = inscriptionRepository;
         this.utilisateurConnecte = utilisateurConnecte;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping
@@ -48,27 +51,27 @@ public class UtilisateurController {
         return inscriptionRepository.findByUtilisateurIdOrderByOrdreVisiteAscEvenementDateDebutAsc(id);
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Utilisateur creer(@Valid @RequestBody UtilisateurRequest req) {
+        if (req.password() == null || req.password().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le mot de passe est obligatoire");
+        }
+        Utilisateur v = new Utilisateur();
+        remplir(v, req);
+        v.setPasswordHash(passwordEncoder.encode(req.password()));
+        return utilisateurRepository.save(v);
+    }
+
     @PutMapping("/{id}")
     public Utilisateur modifier(@PathVariable Long id, @Valid @RequestBody UtilisateurRequest req, Principal principal) {
         Utilisateur v = trouver(id);
         Utilisateur admin = utilisateurConnecte.get(principal);
 
-        if (!v.getUsername().equals(req.username()) && utilisateurRepository.existsByUsername(req.username())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet identifiant est déjà utilisé");
-        }
-        String email = req.email().toLowerCase().trim();
-        if (!v.getEmail().equals(email) && utilisateurRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet email est déjà utilisé");
-        }
         if (v.getId().equals(admin.getId()) && req.role() != v.getRole()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Vous ne pouvez pas changer votre propre rôle");
         }
-
-        v.setUsername(req.username().trim());
-        v.setNom(req.nom().trim());
-        v.setPrenom(req.prenom().trim());
-        v.setEmail(email);
-        v.setRole(req.role());
+        remplir(v, req);
         return utilisateurRepository.save(v);
     }
 
@@ -80,6 +83,30 @@ public class UtilisateurController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Vous ne pouvez pas supprimer votre propre compte");
         }
         utilisateurRepository.delete(v);
+    }
+
+    private void remplir(Utilisateur v, UtilisateurRequest req) {
+        if (!req.username().equals(v.getUsername()) && utilisateurRepository.existsByUsername(req.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet identifiant est déjà utilisé");
+        }
+        String email = req.email().toLowerCase().trim();
+        if (!email.equals(v.getEmail()) && utilisateurRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet email est déjà utilisé");
+        }
+
+        v.setUsername(req.username());
+        v.setNom(req.nom().trim());
+        v.setPrenom(req.prenom().trim());
+        v.setEmail(email);
+        v.setRole(req.role());
+        v.setTypePublic(vide(req.typePublic()));
+        v.setTypeBac(vide(req.typeBac()));
+        v.setDistanceKm(req.distanceKm());
+        v.setTransport(vide(req.transport()));
+    }
+
+    private String vide(String valeur) {
+        return valeur == null || valeur.isBlank() ? null : valeur.trim();
     }
 
     private Utilisateur trouver(Long id) {
