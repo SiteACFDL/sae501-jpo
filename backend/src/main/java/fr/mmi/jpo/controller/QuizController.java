@@ -117,7 +117,7 @@ public class QuizController {
     @Transactional
     public Quiz modifier(@PathVariable Long id, @Valid @RequestBody QuizRequest req) {
         Quiz quiz = trouver(id);
-        if (!quiz.getParticipations().isEmpty()) {
+        if (quiz.getNbParticipations() > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ce questionnaire a déjà des participations, il ne peut plus être modifié");
         }

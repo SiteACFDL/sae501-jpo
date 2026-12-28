@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record FormationRequest(
         @NotBlank(message = "La spécialité est obligatoire") @Size(max = 100) String specialite,
-        @NotBlank(message = "L'intitulé est obligatoire") @Size(max = 150) String intitule,
+        @NotBlank(message = "Le parcours est obligatoire") @Size(max = 150) String intitule,
         String description,
         @NotBlank(message = "Le site est obligatoire") @Size(max = 50) String site,
         @NotBlank(message = "Le niveau est obligatoire") @Size(max = 50) String niveau,
