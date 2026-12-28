@@ -13,27 +13,6 @@
 CREATE DATABASE /*!32312 IF NOT EXISTS*/ `jpo_mmi` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
 
 USE `jpo_mmi`;
-DROP TABLE IF EXISTS `candidature`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `candidature` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `date_depot` datetime(6) DEFAULT NULL,
-  `statut` enum('ANNULEE','BROUILLON','ENVOYEE') NOT NULL,
-  `formation_id` bigint(20) NOT NULL,
-  `utilisateur_id` bigint(20) NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `UKkavxteg1uqjq95rj7fr2h9s83` (`utilisateur_id`,`formation_id`),
-  KEY `FKctd9qtoolpobalsbw5eqrs8i8` (`formation_id`),
-  CONSTRAINT `FKctd9qtoolpobalsbw5eqrs8i8` FOREIGN KEY (`formation_id`) REFERENCES `formation` (`id`),
-  CONSTRAINT `FKso72hboejw30h3ricrlmqud4o` FOREIGN KEY (`utilisateur_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
-LOCK TABLES `candidature` WRITE;
-/*!40000 ALTER TABLE `candidature` DISABLE KEYS */;
-/*!40000 ALTER TABLE `candidature` ENABLE KEYS */;
-UNLOCK TABLES;
 DROP TABLE IF EXISTS `choix_sondage`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -103,13 +82,15 @@ CREATE TABLE `formation` (
   `duree_annees` int(11) NOT NULL,
   `intitule` varchar(150) NOT NULL,
   `niveau` varchar(50) NOT NULL,
+  `site` varchar(50) DEFAULT NULL,
+  `specialite` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `formation` WRITE;
 /*!40000 ALTER TABLE `formation` DISABLE KEYS */;
-INSERT INTO `formation` VALUES (1,'Conception et développement de sites, d\'applications web et de dispositifs interactifs.',3,'BUT MMI - Développement web et dispositifs interactifs','Bac+3'),(2,'Design graphique, audiovisuel, motion design et production de contenus multimédias.',3,'BUT MMI - Création numérique','Bac+3'),(3,'Communication digitale, UX design, gestion de projet et stratégie de marque.',3,'BUT MMI - Stratégie de communication numérique et design d\'expérience','Bac+3');
+INSERT INTO `formation` VALUES (1,'Créer des sites, des applications web et des dispositifs interactifs (réalité virtuelle, 3D, jeux).',3,'Développement web et dispositifs interactifs','Bac+3','Meaux et Champs-sur-Marne','BUT Métiers du Multimédia et de l\'Internet'),(2,'Design graphique, audiovisuel, motion design et production de contenus multimédias.',3,'Création numérique','Bac+3','Champs-sur-Marne','BUT Métiers du Multimédia et de l\'Internet'),(3,'Faire connaître une marque et organiser des événements.',3,'Stratégie de marque et événementiel','Bac+3','Meaux','BUT Techniques de Commercialisation'),(4,'Trouver des clients, négocier et les fidéliser. En initial à Meaux, en alternance à Champs-sur-Marne.',3,'Business développement et management de la relation client','Bac+3','Meaux et Champs-sur-Marne','BUT Techniques de Commercialisation'),(5,'Vendre en ligne et créer son activité. En alternance.',3,'Marketing digital, e-business et entrepreneuriat','Bac+3','Champs-sur-Marne','BUT Techniques de Commercialisation'),(6,'Gérer un magasin, son équipe et ses ventes. En alternance.',3,'Marketing et management du point de vente','Bac+3','Champs-sur-Marne','BUT Techniques de Commercialisation'),(7,'Tenir les comptes d\'une entreprise, gérer ses impôts et ses finances.',3,'Gestion comptable, fiscale et financière','Bac+3','Meaux','BUT Gestion des Entreprises et des Administrations'),(8,'Suivre les coûts et les résultats pour aider à prendre les décisions.',3,'Contrôle de gestion et pilotage de la performance','Bac+3','Meaux','BUT Gestion des Entreprises et des Administrations'),(9,'Créer, reprendre ou diriger une entreprise.',3,'Gestion, entrepreneuriat et management d\'activités','Bac+3','Meaux','BUT Gestion des Entreprises et des Administrations'),(10,'Recruter, former et accompagner les salariés.',3,'Gestion et pilotage des ressources humaines','Bac+3','Meaux','BUT Gestion des Entreprises et des Administrations'),(11,'Concevoir, programmer et tester des applications.',3,'Réalisation d\'applications : conception, développement, validation','Bac+3','Champs-sur-Marne','BUT Informatique'),(12,'Préparer et suivre les chantiers de construction de bâtiments.',3,'Travaux bâtiment','Bac+3','Champs-sur-Marne','BUT Génie Civil - Construction Durable'),(13,'Préparer et suivre les chantiers de routes, de ponts et de réseaux.',3,'Travaux publics','Bac+3','Champs-sur-Marne','BUT Génie Civil - Construction Durable'),(14,'Dessiner et calculer les ouvrages avant leur construction.',3,'Bureaux d\'études conception','Bac+3','Champs-sur-Marne','BUT Génie Civil - Construction Durable'),(15,'Faire des audits et trouver comment consommer moins d\'énergie.',3,'Optimisation énergétique pour le bâtiment et l\'industrie','Bac+3','Champs-sur-Marne','BUT Métiers de la Transition et de l\'Efficacité Énergétiques'),(16,'Suivre et piloter les consommations d\'énergie d\'un site.',3,'Management de l\'énergie pour le bâtiment et l\'industrie','Bac+3','Champs-sur-Marne','BUT Métiers de la Transition et de l\'Efficacité Énergétiques'),(17,'Faire fonctionner et entretenir les installations de chauffage, de froid et d\'électricité.',3,'Exploitation des installations énergétiques pour le bâtiment et l\'industrie','Bac+3','Champs-sur-Marne','BUT Métiers de la Transition et de l\'Efficacité Énergétiques');
 /*!40000 ALTER TABLE `formation` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `inscription`;

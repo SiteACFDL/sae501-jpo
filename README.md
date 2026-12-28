@@ -59,10 +59,10 @@ Le serveur Vite redirige les appels `/api` vers le backend.
 
 Visiteurs :
 - création de compte et connexion (session)
-- consultation du programme, des formations et des ressources
+- consultation du programme et des ressources
+- formations de l'IUT par spécialité, avec le site de chaque parcours (Meaux ou Champs-sur-Marne)
 - inscription aux événements (type de public, bac, distance, transport) dans la limite des places
 - itinéraire de visite personnalisé (ordre des événements)
-- candidature à une formation (brouillon puis envoi)
 - commentaires sur les événements
 - questionnaire de retour (QCM, une réponse par question)
 - sondage en direct pendant les événements (page En direct, sans compte, résultats mis à jour tout seuls)
@@ -73,7 +73,7 @@ Administrateur :
 - gestion des participants : recherche, modification, suppression, niveau d'accès (admin / visiteur)
 - gestion des événements, ressources, formations, commentaires et questionnaires
 - sondages en direct : créer, lancer, terminer et suivre les votes
-- consultation des candidatures et des résultats des questionnaires
+- consultation des résultats des questionnaires
 
 ## API
 
@@ -84,14 +84,13 @@ Administrateur :
 | GET | `/api/evenements`, `/api/evenements/{id}` (+ `/ressources`, `/commentaires`, `/quiz`) | public |
 | GET | `/api/formations`, `/api/ressources`, `/api/quiz`, `/api/quiz/{id}` | public |
 | GET/POST | `/api/inscriptions`, PUT `/api/inscriptions/itineraire`, POST `/api/inscriptions/{id}/annuler` | connecté |
-| GET/POST | `/api/candidatures`, POST `/api/candidatures/{id}/soumettre` et `/annuler` | connecté |
 | GET | `/api/sondages/en-cours`, `/api/sondages/direct` (SSE), POST `/api/sondages/{id}/voter` | public |
 | POST | `/api/evenements/{id}/commentaires`, PUT/DELETE `/api/commentaires/{id}` | connecté |
 | POST | `/api/quiz/{id}/participer`, GET `/api/participations`, POST `/api/participations/{id}/soumettre` | connecté |
-| * | `/api/admin/**` (stats, inscriptions, utilisateurs, evenements, ressources, formations, candidatures, commentaires, quiz, sondages) | admin |
+| * | `/api/admin/**` (stats, inscriptions, utilisateurs, evenements, ressources, formations, commentaires, quiz, sondages) | admin |
 
 Sécurité : mots de passe hachés avec BCrypt, session HTTP (cookie SameSite strict), contrôle des rôles côté API,
-validation des données (Bean Validation) et contraintes d'unicité en base (utilisateur/événement, utilisateur/formation, utilisateur/quiz).
+validation des données (Bean Validation) et contraintes d'unicité en base (utilisateur/événement, utilisateur/quiz).
 
 ## Planification et répartition des tâches
 
@@ -102,7 +101,7 @@ validation des données (Bean Validation) et contraintes d'unicité en base (uti
 | 3 - Base de données | Diagramme de classes, entités JPA, contraintes | | | |
 | 2 - Back-end | Authentification et rôles | | | |
 | 2 - Back-end | Inscriptions, participants, événements, ressources | | | |
-| 2 - Back-end | Statistiques, commentaires, questionnaires, candidatures | | | |
+| 2 - Back-end | Statistiques, commentaires, questionnaires | | | |
 | 4 - Intégration | Front React, appels API, tests d'intégration | | | |
 | 4 - Intégration | Visite virtuelle (export WebGL Unity) | | | |
 | 5 - Hébergement | Mise en ligne, base de données, fixtures, QR Code | | | |
