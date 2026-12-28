@@ -25,18 +25,18 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
             "or lower(v.username) like lower(concat('%', :q, '%')) order by v.nom")
     List<Utilisateur> rechercher(@Param("q") String q);
 
-    @Query("select u.typeBac, count(u) from Utilisateur u where u.typeBac is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE) group by u.typeBac")
-    List<Object[]> compterParTypeBac();
+    @Query("select u.typeBac, count(u) from Utilisateur u where u.typeBac is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE and (:presents = false or i.present = true)) group by u.typeBac")
+    List<Object[]> compterParTypeBac(@Param("presents") boolean presents);
 
-    @Query("select u.transport, count(u) from Utilisateur u where u.transport is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE) group by u.transport")
-    List<Object[]> compterParTransport();
+    @Query("select u.transport, count(u) from Utilisateur u where u.transport is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE and (:presents = false or i.present = true)) group by u.transport")
+    List<Object[]> compterParTransport(@Param("presents") boolean presents);
 
-    @Query("select u.typePublic, count(u) from Utilisateur u where u.typePublic is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE) group by u.typePublic")
-    List<Object[]> compterParTypePublic();
+    @Query("select u.typePublic, count(u) from Utilisateur u where u.typePublic is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE and (:presents = false or i.present = true)) group by u.typePublic")
+    List<Object[]> compterParTypePublic(@Param("presents") boolean presents);
 
-    @Query("select avg(u.distanceKm) from Utilisateur u where u.distanceKm is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE)")
-    Double distanceMoyenne();
+    @Query("select avg(u.distanceKm) from Utilisateur u where u.distanceKm is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE and (:presents = false or i.present = true))")
+    Double distanceMoyenne(@Param("presents") boolean presents);
 
-    @Query("select u.distanceKm from Utilisateur u where u.distanceKm is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE)")
-    List<Double> distances();
+    @Query("select u.distanceKm from Utilisateur u where u.distanceKm is not null and exists (select i from Inscription i where i.utilisateur = u and i.statut <> fr.mmi.jpo.model.StatutInscription.ANNULEE and (:presents = false or i.present = true))")
+    List<Double> distances(@Param("presents") boolean presents);
 }

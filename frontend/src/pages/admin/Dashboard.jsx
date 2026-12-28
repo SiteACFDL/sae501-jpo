@@ -21,10 +21,11 @@ function Repartition({ titre, donnees }) {
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [erreur, setErreur] = useState('')
+  const [presents, setPresents] = useState(true)
 
   useEffect(() => {
-    api('/admin/stats').then(setStats).catch(e => setErreur(e.message))
-  }, [])
+    api('/admin/stats?presents=' + presents).then(setStats).catch(e => setErreur(e.message))
+  }, [presents])
 
   if (erreur) return <div className="erreur">{erreur}</div>
   if (!stats) return <p>Chargement...</p>
@@ -35,7 +36,7 @@ export default function Dashboard() {
     ['Confirmées', stats.nbConfirmees],
     ['Présents', stats.nbPresents],
     ['Comptes', stats.nbComptes],
-    ['Distance moyenne', stats.distanceMoyenne + ' km'],
+    [presents ? 'Distance moyenne (présents)' : 'Distance moyenne (inscrits)', stats.distanceMoyenne + ' km'],
     ['Réponses au quiz', stats.nbParticipationsQuiz]
   ]
 
@@ -73,6 +74,10 @@ export default function Dashboard() {
       </div>
 
       <h2 className="titre-section">Profil des visiteurs</h2>
+      <div className="onglets">
+        <button type="button" className={presents ? '' : 'actif'} onClick={() => setPresents(false)}>Inscrits</button>
+        <button type="button" className={presents ? 'actif' : ''} onClick={() => setPresents(true)}>Présents</button>
+      </div>
       <div className="grille">
         <Repartition titre="Type de public" donnees={stats.typePublic} />
         <Repartition titre="Type de bac" donnees={stats.typeBac} />

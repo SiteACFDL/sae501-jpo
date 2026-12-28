@@ -4,6 +4,7 @@ import fr.mmi.jpo.model.Evenement;
 import fr.mmi.jpo.model.StatutInscription;
 import fr.mmi.jpo.repository.*;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
@@ -30,7 +31,7 @@ public class StatistiqueController {
     }
 
     @GetMapping("/api/admin/stats")
-    public Map<String, Object> stats() {
+    public Map<String, Object> stats(@RequestParam(defaultValue = "false") boolean presents) {
         Map<String, Object> stats = new LinkedHashMap<>();
 
         long enAttente = inscriptionRepository.countByStatut(StatutInscription.EN_ATTENTE);
@@ -45,13 +46,13 @@ public class StatistiqueController {
         stats.put("nbParticipationsQuiz", participationRepository.countByDateSoumissionIsNotNull());
         stats.put("nbCommentaires", commentaireRepository.count());
 
-        Double moyenne = utilisateurRepository.distanceMoyenne();
+        Double moyenne = utilisateurRepository.distanceMoyenne(presents);
         stats.put("distanceMoyenne", moyenne == null ? 0 : Math.round(moyenne * 10) / 10.0);
-        stats.put("distances", tranchesDistance(utilisateurRepository.distances()));
+        stats.put("distances", tranchesDistance(utilisateurRepository.distances(presents)));
 
-        stats.put("typeBac", enMap(utilisateurRepository.compterParTypeBac()));
-        stats.put("transport", enMap(utilisateurRepository.compterParTransport()));
-        stats.put("typePublic", enMap(utilisateurRepository.compterParTypePublic()));
+        stats.put("typeBac", enMap(utilisateurRepository.compterParTypeBac(presents)));
+        stats.put("transport", enMap(utilisateurRepository.compterParTransport(presents)));
+        stats.put("typePublic", enMap(utilisateurRepository.compterParTypePublic(presents)));
 
         List<Map<String, Object>> parEvenement = evenementRepository.findAllByOrderByDateDebutAsc().stream()
                 .map(this::statsEvenement)
