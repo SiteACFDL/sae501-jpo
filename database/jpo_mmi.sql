@@ -34,6 +34,25 @@ LOCK TABLES `candidature` WRITE;
 /*!40000 ALTER TABLE `candidature` DISABLE KEYS */;
 /*!40000 ALTER TABLE `candidature` ENABLE KEYS */;
 UNLOCK TABLES;
+DROP TABLE IF EXISTS `choix_sondage`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `choix_sondage` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `libelle` varchar(100) NOT NULL,
+  `nb_votes` int(11) NOT NULL,
+  `ordre` int(11) NOT NULL,
+  `sondage_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK881bb51aqk578dex4vx0kkq3g` (`sondage_id`),
+  CONSTRAINT `FK881bb51aqk578dex4vx0kkq3g` FOREIGN KEY (`sondage_id`) REFERENCES `sondage` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+LOCK TABLES `choix_sondage` WRITE;
+/*!40000 ALTER TABLE `choix_sondage` DISABLE KEYS */;
+/*!40000 ALTER TABLE `choix_sondage` ENABLE KEYS */;
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `commentaire`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -230,6 +249,21 @@ LOCK TABLES `ressource` WRITE;
 /*!40000 ALTER TABLE `ressource` DISABLE KEYS */;
 INSERT INTO `ressource` VALUES (1,'Site de l\'IUT Gustave Eiffel','lien','https://iut.univ-gustave-eiffel.fr/',NULL),(2,'Plateforme Parcoursup','lien','https://www.parcoursup.gouv.fr/',NULL),(3,'Calendrier Parcoursup','lien','https://www.parcoursup.gouv.fr/calendrier',7);
 /*!40000 ALTER TABLE `ressource` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `sondage`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `sondage` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `ouvert` bit(1) NOT NULL,
+  `question` varchar(300) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+LOCK TABLES `sondage` WRITE;
+/*!40000 ALTER TABLE `sondage` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sondage` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
