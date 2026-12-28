@@ -1,7 +1,6 @@
 package fr.mmi.jpo.controller;
 
 import fr.mmi.jpo.model.Evenement;
-import fr.mmi.jpo.model.StatutCandidature;
 import fr.mmi.jpo.model.StatutInscription;
 import fr.mmi.jpo.repository.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,17 +16,15 @@ public class StatistiqueController {
     private final UtilisateurRepository utilisateurRepository;
     private final InscriptionRepository inscriptionRepository;
     private final EvenementRepository evenementRepository;
-    private final CandidatureRepository candidatureRepository;
     private final ParticipationQuizRepository participationRepository;
     private final CommentaireRepository commentaireRepository;
 
     public StatistiqueController(UtilisateurRepository utilisateurRepository, InscriptionRepository inscriptionRepository,
-                                 EvenementRepository evenementRepository, CandidatureRepository candidatureRepository,
+                                 EvenementRepository evenementRepository,
                                  ParticipationQuizRepository participationRepository, CommentaireRepository commentaireRepository) {
         this.utilisateurRepository = utilisateurRepository;
         this.inscriptionRepository = inscriptionRepository;
         this.evenementRepository = evenementRepository;
-        this.candidatureRepository = candidatureRepository;
         this.participationRepository = participationRepository;
         this.commentaireRepository = commentaireRepository;
     }
@@ -45,7 +42,6 @@ public class StatistiqueController {
         stats.put("nbConfirmees", confirmees);
         stats.put("nbAnnulees", inscriptionRepository.countByStatut(StatutInscription.ANNULEE));
         stats.put("nbPresents", inscriptionRepository.countByPresentTrue());
-        stats.put("nbCandidatures", candidatureRepository.countByStatut(StatutCandidature.ENVOYEE));
         stats.put("nbParticipationsQuiz", participationRepository.countByDateSoumissionIsNotNull());
         stats.put("nbCommentaires", commentaireRepository.count());
 

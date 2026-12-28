@@ -1,10 +1,6 @@
 package fr.mmi.jpo.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 public class Formation {
@@ -13,37 +9,45 @@ public class Formation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 100)
+    private String specialite;
+
     @Column(nullable = false, length = 150)
     private String intitule;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(length = 50)
+    private String site;
+
     @Column(nullable = false, length = 50)
     private String niveau;
 
     private int dureeAnnees;
 
-    @JsonIgnore
-    @OneToMany(mappedBy = "formation", cascade = CascadeType.REMOVE)
-    private List<Candidature> candidatures = new ArrayList<>();
-
     public Formation() {
     }
 
-    public Formation(String intitule, String description, String niveau, int dureeAnnees) {
+    public Formation(String specialite, String intitule, String description, String site, String niveau, int dureeAnnees) {
+        this.specialite = specialite;
         this.intitule = intitule;
         this.description = description;
+        this.site = site;
         this.niveau = niveau;
         this.dureeAnnees = dureeAnnees;
     }
 
-    public int getNbCandidatures() {
-        return (int) candidatures.stream().filter(c -> c.getStatut() == StatutCandidature.ENVOYEE).count();
-    }
-
     public Long getId() {
         return id;
+    }
+
+    public String getSpecialite() {
+        return specialite;
+    }
+
+    public void setSpecialite(String specialite) {
+        this.specialite = specialite;
     }
 
     public String getIntitule() {
@@ -62,6 +66,14 @@ public class Formation {
         this.description = description;
     }
 
+    public String getSite() {
+        return site;
+    }
+
+    public void setSite(String site) {
+        this.site = site;
+    }
+
     public String getNiveau() {
         return niveau;
     }
@@ -76,9 +88,5 @@ public class Formation {
 
     public void setDureeAnnees(int dureeAnnees) {
         this.dureeAnnees = dureeAnnees;
-    }
-
-    public List<Candidature> getCandidatures() {
-        return candidatures;
     }
 }

@@ -99,6 +99,23 @@ class JpoApplicationTests {
     }
 
     @Test
+    void formationsAvecLeurSite() throws Exception {
+        mvc.perform(get("/api/formations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].specialite").value("BUT Métiers du Multimédia et de l'Internet"))
+                .andExpect(jsonPath("$[0].site").value("Meaux et Champs-sur-Marne"))
+                .andExpect(jsonPath("$[?(@.site == null)]").isEmpty());
+
+        String sansSite = """
+                {"specialite":"BUT Test","intitule":"Parcours test","niveau":"Bac+3","dureeAnnees":3}
+                """;
+        mvc.perform(post("/api/admin/formations").session(connecterAdmin())
+                        .contentType(MediaType.APPLICATION_JSON).content(sansSite))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs.site").exists());
+    }
+
+    @Test
     void datesEvenementIncoherentes() throws Exception {
         String json = """
                 {"titre":"Test","dateDebut":"2030-02-06T12:00:00","dateFin":"2030-02-06T10:00:00","lieu":"Salle"}

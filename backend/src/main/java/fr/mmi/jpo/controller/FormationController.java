@@ -51,8 +51,10 @@ public class FormationController {
     }
 
     private void remplir(Formation f, FormationRequest req) {
+        f.setSpecialite(req.specialite().trim());
         f.setIntitule(req.intitule().trim());
         f.setDescription(req.description());
+        f.setSite(req.site().trim());
         f.setNiveau(req.niveau().trim());
         f.setDureeAnnees(req.dureeAnnees());
     }

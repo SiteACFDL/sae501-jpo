@@ -4,6 +4,7 @@ import fr.mmi.jpo.model.*;
 import fr.mmi.jpo.repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,11 @@ public class DonneesInitiales implements CommandLineRunner {
     private final RessourceRepository ressourceRepository;
     private final QuizRepository quizRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
+
+    private static final String MEAUX = "Meaux";
+    private static final String CHAMPS = "Champs-sur-Marne";
+    private static final String LES_DEUX = "Meaux et Champs-sur-Marne";
 
     @Value("${app.admin.username}")
     private String adminUsername;
@@ -28,13 +34,15 @@ public class DonneesInitiales implements CommandLineRunner {
 
     public DonneesInitiales(UtilisateurRepository utilisateurRepository, EvenementRepository evenementRepository,
                             FormationRepository formationRepository, RessourceRepository ressourceRepository,
-                            QuizRepository quizRepository, PasswordEncoder passwordEncoder) {
+                            QuizRepository quizRepository, PasswordEncoder passwordEncoder,
+                            JdbcTemplate jdbcTemplate) {
         this.utilisateurRepository = utilisateurRepository;
         this.evenementRepository = evenementRepository;
         this.formationRepository = formationRepository;
         this.ressourceRepository = ressourceRepository;
         this.quizRepository = quizRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -43,6 +51,8 @@ public class DonneesInitiales implements CommandLineRunner {
             utilisateurRepository.save(new Utilisateur(adminUsername, passwordEncoder.encode(adminPassword), Role.ADMIN,
                     "MMI", "Responsable JPO", "jpo-mmi@exemple.fr"));
         }
+
+        mettreAJourFormations();
 
         if (evenementRepository.count() > 0) {
             return;
@@ -73,17 +83,6 @@ public class DonneesInitiales implements CommandLineRunner {
                 jpo.withHour(16), jpo.withHour(17), "Amphithéâtre", 150);
         evenementRepository.saveAll(List.of(accueil, visite, web, audiovisuel, design, etudiants, parcoursup));
 
-        formationRepository.saveAll(List.of(
-                new Formation("BUT MMI - Développement web et dispositifs interactifs",
-                        "Conception et développement de sites, d'applications web et de dispositifs interactifs.",
-                        "Bac+3", 3),
-                new Formation("BUT MMI - Création numérique",
-                        "Design graphique, audiovisuel, motion design et production de contenus multimédias.",
-                        "Bac+3", 3),
-                new Formation("BUT MMI - Stratégie de communication numérique et design d'expérience",
-                        "Communication digitale, UX design, gestion de projet et stratégie de marque.",
-                        "Bac+3", 3)));
-
         ressourceRepository.saveAll(List.of(
                 new Ressource("Site de l'IUT Gustave Eiffel", "lien", "https://iut.univ-gustave-eiffel.fr/", null),
                 new Ressource("Plateforme Parcoursup", "lien", "https://www.parcoursup.gouv.fr/", null),
@@ -100,6 +99,68 @@ public class DonneesInitiales implements CommandLineRunner {
         quiz.ajouterQuestion(question(4, "Envisagez-vous de candidater au BUT MMI ?",
                 "Oui", "Peut-être", "Non"));
         quizRepository.save(quiz);
+    }
+
+    // les anciennes formations n'avaient pas de site : on les remplace par la liste de la brochure 2026 de l'IUT
+    private void mettreAJourFormations() {
+        // la candidature n'existe plus, sa table bloquerait la suppression d'un compte
+        jdbcTemplate.execute("DROP TABLE IF EXISTS candidature");
+        formationRepository.deleteAll(formationRepository.findBySiteIsNull());
+        if (formationRepository.count() > 0) {
+            return;
+        }
+
+        String mmi = "BUT Métiers du Multimédia et de l'Internet";
+        String tc = "BUT Techniques de Commercialisation";
+        String gea = "BUT Gestion des Entreprises et des Administrations";
+        String info = "BUT Informatique";
+        String gccd = "BUT Génie Civil - Construction Durable";
+        String mt2e = "BUT Métiers de la Transition et de l'Efficacité Énergétiques";
+
+        formationRepository.saveAll(List.of(
+                but(mmi, "Développement web et dispositifs interactifs", LES_DEUX,
+                        "Créer des sites, des applications web et des dispositifs interactifs (réalité virtuelle, 3D, jeux)."),
+                but(mmi, "Création numérique", CHAMPS,
+                        "Design graphique, audiovisuel, motion design et production de contenus multimédias."),
+
+                but(tc, "Stratégie de marque et événementiel", MEAUX,
+                        "Faire connaître une marque et organiser des événements."),
+                but(tc, "Business développement et management de la relation client", LES_DEUX,
+                        "Trouver des clients, négocier et les fidéliser. En initial à Meaux, en alternance à Champs-sur-Marne."),
+                but(tc, "Marketing digital, e-business et entrepreneuriat", CHAMPS,
+                        "Vendre en ligne et créer son activité. En alternance."),
+                but(tc, "Marketing et management du point de vente", CHAMPS,
+                        "Gérer un magasin, son équipe et ses ventes. En alternance."),
+
+                but(gea, "Gestion comptable, fiscale et financière", MEAUX,
+                        "Tenir les comptes d'une entreprise, gérer ses impôts et ses finances."),
+                but(gea, "Contrôle de gestion et pilotage de la performance", MEAUX,
+                        "Suivre les coûts et les résultats pour aider à prendre les décisions."),
+                but(gea, "Gestion, entrepreneuriat et management d'activités", MEAUX,
+                        "Créer, reprendre ou diriger une entreprise."),
+                but(gea, "Gestion et pilotage des ressources humaines", MEAUX,
+                        "Recruter, former et accompagner les salariés."),
+
+                but(info, "Réalisation d'applications : conception, développement, validation", CHAMPS,
+                        "Concevoir, programmer et tester des applications."),
+
+                but(gccd, "Travaux bâtiment", CHAMPS,
+                        "Préparer et suivre les chantiers de construction de bâtiments."),
+                but(gccd, "Travaux publics", CHAMPS,
+                        "Préparer et suivre les chantiers de routes, de ponts et de réseaux."),
+                but(gccd, "Bureaux d'études conception", CHAMPS,
+                        "Dessiner et calculer les ouvrages avant leur construction."),
+
+                but(mt2e, "Optimisation énergétique pour le bâtiment et l'industrie", CHAMPS,
+                        "Faire des audits et trouver comment consommer moins d'énergie."),
+                but(mt2e, "Management de l'énergie pour le bâtiment et l'industrie", CHAMPS,
+                        "Suivre et piloter les consommations d'énergie d'un site."),
+                but(mt2e, "Exploitation des installations énergétiques pour le bâtiment et l'industrie", CHAMPS,
+                        "Faire fonctionner et entretenir les installations de chauffage, de froid et d'électricité.")));
+    }
+
+    private Formation but(String specialite, String parcours, String site, String description) {
+        return new Formation(specialite, parcours, description, site, "Bac+3", 3);
     }
 
     private Question question(int ordre, String libelle, String... reponses) {

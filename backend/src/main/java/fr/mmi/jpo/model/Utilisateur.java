@@ -51,10 +51,6 @@ public class Utilisateur {
 
     @JsonIgnore
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.REMOVE)
-    private List<Candidature> candidatures = new ArrayList<>();
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.REMOVE)
     private List<Commentaire> commentaires = new ArrayList<>();
 
     @JsonIgnore
@@ -75,10 +71,6 @@ public class Utilisateur {
 
     public int getNbInscriptions() {
         return (int) inscriptions.stream().filter(i -> i.getStatut() != StatutInscription.ANNULEE).count();
-    }
-
-    public int getNbCandidatures() {
-        return (int) candidatures.stream().filter(c -> c.getStatut() == StatutCandidature.ENVOYEE).count();
     }
 
     public boolean estAdministrateur() {
@@ -171,10 +163,6 @@ public class Utilisateur {
 
     public List<Inscription> getInscriptions() {
         return inscriptions;
-    }
-
-    public List<Candidature> getCandidatures() {
-        return candidatures;
     }
 
     public List<Commentaire> getCommentaires() {
