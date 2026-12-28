@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
 import { useAuth } from '../../AuthContext'
-import { horaire, LIBELLES_STATUT, COULEURS_STATUT } from '../../utils'
+import { horaire, LIBELLES_STATUT, COULEURS_STATUT, TRANSPORTS, TYPES_BAC, TYPES_PUBLIC } from '../../utils'
+
+const VIDE = { prenom: '', nom: '', email: '', username: '', password: '', role: 'VISITEUR', typePublic: '', typeBac: '', distanceKm: '', transport: '' }
 
 export default function AdminParticipants() {
   const { user, rafraichir } = useAuth()
@@ -24,14 +26,19 @@ export default function AdminParticipants() {
     charger()
   }
 
+  function ouvrir(v) {
+    setErreur('')
+    setEdition(v ? { ...v, typePublic: v.typePublic || '', typeBac: v.typeBac || '', distanceKm: v.distanceKm ?? '', transport: v.transport || '' } : VIDE)
+  }
+
   async function enregistrer(e) {
     e.preventDefault()
     setErreur('')
+    const { username, nom, prenom, email, role, typePublic, typeBac, transport, password } = edition
+    const body = { username, nom, prenom, email, role, typePublic, typeBac, transport, distanceKm: edition.distanceKm === '' ? null : Number(edition.distanceKm) }
     try {
-      await api('/admin/utilisateurs/' + edition.id, {
-        method: 'PUT',
-        body: { username: edition.username, nom: edition.nom, prenom: edition.prenom, email: edition.email, role: edition.role }
-      })
+      if (edition.id) await api('/admin/utilisateurs/' + edition.id, { method: 'PUT', body })
+      else await api('/admin/utilisateurs', { method: 'POST', body: { ...body, password } })
       if (edition.id === user.id) rafraichir()
       setEdition(null)
       charger()
@@ -60,6 +67,9 @@ export default function AdminParticipants() {
   return (
     <>
       <h1>Participants</h1>
+      <div className="barre-outils">
+        <button className="btn" onClick={() => ouvrir(null)}>Ajouter un participant</button>
+      </div>
 
       <form className="barre-outils" onSubmit={rechercher}>
         <input placeholder="Nom, prénom, email..." value={recherche} onChange={e => setRecherche(e.target.value)} />
@@ -67,7 +77,7 @@ export default function AdminParticipants() {
         {recherche && <button type="button" className="btn btn-contour btn-petit" onClick={() => { setRecherche(''); charger('') }}>Effacer</button>}
       </form>
 
-      {erreur && <div className="erreur">{erreur}</div>}
+      {erreur && !edition && <div className="erreur">{erreur}</div>}
 
       <div className="tableau-scroll">
         <table>
@@ -85,7 +95,7 @@ export default function AdminParticipants() {
                 <td>
                   <div className="actions">
                     <button className="btn btn-contour btn-petit" onClick={() => voir(v)}>Voir</button>
-                    <button className="btn btn-petit" onClick={() => setEdition({ ...v })}>Modifier</button>
+                    <button className="btn btn-petit" onClick={() => ouvrir(v)}>Modifier</button>
                     {v.id !== user.id && <button className="btn btn-danger btn-petit" onClick={() => supprimer(v)}>Supprimer</button>}
                   </div>
                 </td>
@@ -98,7 +108,7 @@ export default function AdminParticipants() {
       {edition && (
         <div className="modale-fond">
           <form className="modale" onSubmit={enregistrer}>
-            <h2>Modifier le participant</h2>
+            <h2>{edition.id ? 'Modifier le participant' : 'Nouveau participant'}</h2>
             {erreur && <div className="erreur">{erreur}</div>}
             <div className="ligne-champs">
               <div className="champ"><label>Prénom</label><input name="prenom" value={edition.prenom} onChange={changer} required maxLength={80} /></div>
@@ -106,6 +116,39 @@ export default function AdminParticipants() {
             </div>
             <div className="champ"><label>Email</label><input type="email" name="email" value={edition.email} onChange={changer} required maxLength={150} /></div>
             <div className="champ"><label>Identifiant</label><input name="username" value={edition.username} onChange={changer} required minLength={3} maxLength={50} /></div>
+            {!edition.id && (
+              <div className="champ">
+                <label>Mot de passe</label>
+                <input name="password" value={edition.password} onChange={changer} required minLength={8} maxLength={100} autoComplete="off" />
+                <small className="meta">8 caractères minimum, à donner au participant</small>
+              </div>
+            )}
+            <div className="ligne-champs">
+              <div className="champ">
+                <label>Type de public</label>
+                <select name="typePublic" value={edition.typePublic} onChange={changer}>
+                  <option value="">Non renseigné</option>
+                  {TYPES_PUBLIC.map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="champ">
+                <label>Type de bac</label>
+                <select name="typeBac" value={edition.typeBac} onChange={changer}>
+                  <option value="">Non renseigné</option>
+                  {TYPES_BAC.map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="ligne-champs">
+              <div className="champ"><label>Distance domicile - IUT (km)</label><input type="number" name="distanceKm" min="0" max="2000" step="0.1" value={edition.distanceKm} onChange={changer} /></div>
+              <div className="champ">
+                <label>Moyen de transport</label>
+                <select name="transport" value={edition.transport} onChange={changer}>
+                  <option value="">Non renseigné</option>
+                  {TRANSPORTS.map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+            </div>
             <div className="champ">
               <label>Niveau d'accès</label>
               <select name="role" value={edition.role} onChange={changer} disabled={edition.id === user.id}>

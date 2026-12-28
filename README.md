@@ -70,7 +70,7 @@ Visiteurs :
 Administrateur :
 - tableau de bord : inscriptions, présents, distance, transports, type de bac, participation par événement
 - gestion des inscriptions : confirmer, annuler, marquer présent, liste des présents exportable en CSV
-- gestion des participants : recherche, modification, suppression, niveau d'accès (admin / visiteur)
+- gestion des participants : création, recherche, modification, suppression, niveau d'accès (admin / visiteur)
 - gestion des événements, ressources, formations, commentaires et questionnaires
 - sondages en direct : créer, lancer, terminer et suivre les votes
 - consultation des résultats des questionnaires
