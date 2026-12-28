@@ -59,7 +59,7 @@ public class DonneesInitiales implements CommandLineRunner {
             return;
         }
 
-        LocalDateTime jpo = LocalDateTime.of(2027, 2, 6, 0, 0);
+        LocalDateTime jpo = LocalDateTime.of(2027, 1, 30, 0, 0);
 
         Evenement accueil = new Evenement("Accueil et présentation du BUT MMI",
                 "Présentation du département, des trois années du BUT et des débouchés par l'équipe pédagogique.",
