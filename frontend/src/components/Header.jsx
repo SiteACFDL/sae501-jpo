@@ -43,6 +43,7 @@ export default function Header() {
           <NavLink to="/programme" onClick={fermer}>Programme</NavLink>
           <NavLink to="/formations" onClick={fermer}>Formations</NavLink>
           <NavLink to="/autour" onClick={fermer}>Autour de l'IUT</NavLink>
+          {!estAdmin && <NavLink to="/direct" onClick={fermer}>En direct</NavLink>}
           {user && <NavLink to="/mon-espace" onClick={fermer}>Mon espace</NavLink>}
           {estAdmin && <NavLink to="/admin" onClick={fermer}>Administration</NavLink>}
           {user ? (

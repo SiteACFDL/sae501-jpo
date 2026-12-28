@@ -65,12 +65,14 @@ Visiteurs :
 - candidature à une formation (brouillon puis envoi)
 - commentaires sur les événements
 - questionnaire de retour (QCM, une réponse par question)
+- sondage en direct pendant les événements (page En direct, sans compte, résultats mis à jour tout seuls)
 
 Administrateur :
 - tableau de bord : inscriptions, présents, distance, transports, type de bac, participation par événement
 - gestion des inscriptions : confirmer, annuler, marquer présent, liste des présents exportable en CSV
 - gestion des participants : recherche, modification, suppression, niveau d'accès (admin / visiteur)
 - gestion des événements, ressources, formations, commentaires et questionnaires
+- sondages en direct : créer, lancer, terminer et suivre les votes
 - consultation des candidatures et des résultats des questionnaires
 
 ## API
@@ -83,9 +85,10 @@ Administrateur :
 | GET | `/api/formations`, `/api/ressources`, `/api/quiz`, `/api/quiz/{id}` | public |
 | GET/POST | `/api/inscriptions`, PUT `/api/inscriptions/itineraire`, POST `/api/inscriptions/{id}/annuler` | connecté |
 | GET/POST | `/api/candidatures`, POST `/api/candidatures/{id}/soumettre` et `/annuler` | connecté |
+| GET | `/api/sondages/en-cours`, `/api/sondages/direct` (SSE), POST `/api/sondages/{id}/voter` | public |
 | POST | `/api/evenements/{id}/commentaires`, PUT/DELETE `/api/commentaires/{id}` | connecté |
 | POST | `/api/quiz/{id}/participer`, GET `/api/participations`, POST `/api/participations/{id}/soumettre` | connecté |
-| * | `/api/admin/**` (stats, inscriptions, utilisateurs, evenements, ressources, formations, candidatures, commentaires, quiz) | admin |
+| * | `/api/admin/**` (stats, inscriptions, utilisateurs, evenements, ressources, formations, candidatures, commentaires, quiz, sondages) | admin |
 
 Sécurité : mots de passe hachés avec BCrypt, session HTTP (cookie SameSite strict), contrôle des rôles côté API,
 validation des données (Bean Validation) et contraintes d'unicité en base (utilisateur/événement, utilisateur/formation, utilisateur/quiz).

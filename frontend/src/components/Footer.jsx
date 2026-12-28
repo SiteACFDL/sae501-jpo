@@ -17,6 +17,7 @@ export default function Footer() {
               <Link to="/programme">Programme</Link><br />
               <Link to="/formations">Formations</Link><br />
               <Link to="/autour">Autour de l'IUT</Link><br />
+              <Link to="/direct">En direct</Link><br />
               <Link to="/connexion">S'inscrire</Link>
             </p>
           </div>

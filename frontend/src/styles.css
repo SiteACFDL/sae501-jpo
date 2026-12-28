@@ -806,6 +806,35 @@ tr:hover td {
   margin: 12px 0 18px;
 }
 
+/* gros boutons, plus faciles à toucher sur téléphone */
+.sondage-choix {
+  display: grid;
+  gap: 10px;
+}
+
+.sondage-choix button {
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 2px solid var(--violet);
+  background: #fff;
+  color: var(--violet);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sondage-choix button:hover,
+.sondage-choix button:focus-visible {
+  background: var(--violet);
+  color: #fff;
+}
+
+.sondage-choix button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .sondage-ligne {
   margin-bottom: 14px;
 }
@@ -1892,6 +1921,16 @@ tr:hover td {
 }
 
 /* Responsive */
+
+@media (max-width: 1100px) {
+  .nav {
+    gap: 14px;
+  }
+
+  .nav a {
+    font-size: 13px;
+  }
+}
 
 @media (max-width: 900px) {
   .burger {
