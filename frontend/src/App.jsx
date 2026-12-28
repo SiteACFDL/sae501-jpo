@@ -20,6 +20,7 @@ import AdminRessources from './pages/admin/AdminRessources'
 import AdminFormations from './pages/admin/AdminFormations'
 import AdminCommentaires from './pages/admin/AdminCommentaires'
 import AdminQuiz from './pages/admin/AdminQuiz'
+import AdminSondages from './pages/admin/AdminSondages'
 
 function RouteConnectee({ children, admin = false }) {
   const { user, chargement, estAdmin } = useAuth()
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="formations" element={<AdminFormations />} />
             <Route path="commentaires" element={<AdminCommentaires />} />
             <Route path="quiz" element={<AdminQuiz />} />
+            <Route path="sondages" element={<AdminSondages />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -13,6 +13,7 @@ export default function AdminLayout() {
         <NavLink to="/admin/formations">Formations</NavLink>
         <NavLink to="/admin/commentaires">Commentaires</NavLink>
         <NavLink to="/admin/quiz">Questionnaires</NavLink>
+        <NavLink to="/admin/sondages">Sondages en direct</NavLink>
       </aside>
       <section className="admin-contenu">
         <Outlet />

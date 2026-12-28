@@ -795,6 +795,32 @@ tr:hover td {
   background: var(--vert);
 }
 
+/* Sondage en direct */
+
+.sondage {
+  max-width: 720px;
+}
+
+.sondage h2 {
+  color: var(--violet);
+  margin: 12px 0 18px;
+}
+
+.sondage-ligne {
+  margin-bottom: 14px;
+}
+
+.sondage-libelle {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.sondage-ligne .barre div {
+  transition: width 0.6s var(--ease);
+}
+
 /* Admin */
 
 .admin {
