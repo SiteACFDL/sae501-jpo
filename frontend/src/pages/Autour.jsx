@@ -90,12 +90,19 @@ export default function Autour() {
   const [mode, setMode] = useState(MODES[0])
   const [recherchePosition, setRecherchePosition] = useState(false)
   const [chargee, setChargee] = useState(false)
+  const [carteAcceptee, setCarteAcceptee] = useState(sessionStorage.getItem('carte') === 'oui')
   const [erreur, setErreur] = useState('')
   const refCarte = useRef(null)
 
   function afficher(nouvelle) {
     setChargee(false)
     setCarte(nouvelle)
+  }
+
+  // on garde le choix jusqu'à la fermeture de l'onglet
+  function accepterCarte() {
+    sessionStorage.setItem('carte', 'oui')
+    setCarteAcceptee(true)
   }
 
   // on remonte jusqu'à la carte seulement si elle n'est pas déjà visible
@@ -272,14 +279,24 @@ export default function Autour() {
         <div className="autour-carte" ref={refCarte}>
           <div className="autour-carte-titre">{carte.titre}</div>
           <div className={'autour-carte-cadre' + (chargee ? ' chargee' : '')}>
-            <iframe
-              key={urlCarte(carte)}
-              src={urlCarte(carte)}
-              title={'Carte Google Maps : ' + carte.titre}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              onLoad={() => setChargee(true)}
-            ></iframe>
+            {carteAcceptee ? (
+              <iframe
+                key={urlCarte(carte)}
+                src={urlCarte(carte)}
+                title={'Carte Google Maps : ' + carte.titre}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                onLoad={() => setChargee(true)}
+              ></iframe>
+            ) : (
+              <div className="autour-carte-accord">
+                <p>
+                  La carte est fournie par Google Maps. Si vous l'affichez, Google reçoit des informations
+                  comme votre adresse IP.
+                </p>
+                <button type="button" className="btn" onClick={accepterCarte}>Afficher la carte</button>
+              </div>
+            )}
           </div>
           {trajet && (
             <div className="trajet" key={trajet.origine.nom + trajet.destination.nom}>

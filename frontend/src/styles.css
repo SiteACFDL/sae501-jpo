@@ -1797,6 +1797,22 @@ tr:hover td {
   opacity: 1;
 }
 
+/* message à la place de la carte tant qu'on n'a pas accepté Google Maps */
+.autour-carte-accord {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.autour-carte-accord p {
+  max-width: 380px;
+}
+
 .lieux {
   list-style: none;
   margin: 0;
