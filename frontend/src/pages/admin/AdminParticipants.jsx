@@ -4,7 +4,7 @@ import { useAuth } from '../../AuthContext'
 import { horaire, LIBELLES_STATUT, COULEURS_STATUT } from '../../utils'
 
 export default function AdminParticipants() {
-  const { user } = useAuth()
+  const { user, rafraichir } = useAuth()
   const [utilisateurs, setUtilisateurs] = useState([])
   const [recherche, setRecherche] = useState('')
   const [edition, setEdition] = useState(null)
@@ -32,6 +32,7 @@ export default function AdminParticipants() {
         method: 'PUT',
         body: { username: edition.username, nom: edition.nom, prenom: edition.prenom, email: edition.email, role: edition.role }
       })
+      if (edition.id === user.id) rafraichir()
       setEdition(null)
       charger()
     } catch (err) {
@@ -100,11 +101,11 @@ export default function AdminParticipants() {
             <h2>Modifier le participant</h2>
             {erreur && <div className="erreur">{erreur}</div>}
             <div className="ligne-champs">
-              <div className="champ"><label>Prénom</label><input name="prenom" value={edition.prenom} onChange={changer} required /></div>
-              <div className="champ"><label>Nom</label><input name="nom" value={edition.nom} onChange={changer} required /></div>
+              <div className="champ"><label>Prénom</label><input name="prenom" value={edition.prenom} onChange={changer} required maxLength={80} /></div>
+              <div className="champ"><label>Nom</label><input name="nom" value={edition.nom} onChange={changer} required maxLength={80} /></div>
             </div>
-            <div className="champ"><label>Email</label><input type="email" name="email" value={edition.email} onChange={changer} required /></div>
-            <div className="champ"><label>Identifiant</label><input name="username" value={edition.username} onChange={changer} required minLength={3} /></div>
+            <div className="champ"><label>Email</label><input type="email" name="email" value={edition.email} onChange={changer} required maxLength={150} /></div>
+            <div className="champ"><label>Identifiant</label><input name="username" value={edition.username} onChange={changer} required minLength={3} maxLength={50} /></div>
             <div className="champ">
               <label>Niveau d'accès</label>
               <select name="role" value={edition.role} onChange={changer} disabled={edition.id === user.id}>
