@@ -17,6 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -209,5 +210,14 @@ class JpoApplicationTests {
         mvc.perform(post("/api/admin/sondages").session(connecterAdmin())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Test ?\",\"choix\":[\"Oui\"]}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    // une adresse ouverte directement (lien, QR Code) doit renvoyer la page React
+    @Test
+    void pagesOuvertesDirectement() throws Exception {
+        for (String page : List.of("/programme", "/programme/1", "/formations", "/autour", "/direct",
+                "/connexion", "/mon-espace", "/quiz/1", "/admin", "/admin/sondages")) {
+            mvc.perform(get(page)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+        }
     }
 }
