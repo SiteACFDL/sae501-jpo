@@ -47,7 +47,8 @@ public class DonneesInitiales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!utilisateurRepository.existsByUsername(adminUsername)) {
+        // on cherche un admin et pas son identifiant, car il a pu le changer
+        if (!utilisateurRepository.existsByRole(Role.ADMIN)) {
             utilisateurRepository.save(new Utilisateur(adminUsername, passwordEncoder.encode(adminPassword), Role.ADMIN,
                     "MMI", "Responsable JPO", "jpo-mmi@exemple.fr"));
         }

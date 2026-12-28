@@ -1,5 +1,6 @@
 package fr.mmi.jpo.repository;
 
+import fr.mmi.jpo.model.Role;
 import fr.mmi.jpo.model.Utilisateur;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,8 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
 
     @Query("select v from Utilisateur v where lower(v.nom) like lower(concat('%', :q, '%')) " +
             "or lower(v.prenom) like lower(concat('%', :q, '%')) " +

@@ -22,7 +22,8 @@ public class UtilisateurDetailsService implements UserDetailsService {
         Utilisateur utilisateur = utilisateurRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
 
-        return User.withUsername(utilisateur.getUsername())
+        // la session garde l'id du compte, car un admin peut changer l'identifiant
+        return User.withUsername(String.valueOf(utilisateur.getId()))
                 .password(utilisateur.getPasswordHash())
                 .roles(utilisateur.getRole().name())
                 .build();
