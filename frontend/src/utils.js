@@ -1,6 +1,7 @@
 export const TYPES_PUBLIC = ['Lycéen', 'Étudiant en réorientation', 'Parent', 'Enseignant', 'Autre']
 export const TYPES_BAC = ['Général', 'STMG', 'STI2D', 'Autre bac technologique', 'Professionnel', 'Déjà bachelier', 'Autre']
 export const TRANSPORTS = ['Voiture', 'Transports en commun', 'Train', 'Vélo ou à pied', 'Autre']
+export const SITES = ['Meaux', 'Champs-sur-Marne', 'Meaux et Champs-sur-Marne']
 export const TYPES_RESSOURCE = ['lien', 'video', 'brochure', 'affiche', 'document']
 
 export function formatDate(date) {
@@ -28,15 +29,11 @@ export function placesRestantes(evenement) {
 export const LIBELLES_STATUT = {
   EN_ATTENTE: 'En attente',
   CONFIRMEE: 'Confirmée',
-  ANNULEE: 'Annulée',
-  BROUILLON: 'Brouillon',
-  ENVOYEE: 'Envoyée'
+  ANNULEE: 'Annulée'
 }
 
 export const COULEURS_STATUT = {
   EN_ATTENTE: 'badge-orange',
   CONFIRMEE: 'badge-vert',
-  ANNULEE: 'badge-rouge',
-  BROUILLON: 'badge-orange',
-  ENVOYEE: 'badge-vert'
+  ANNULEE: 'badge-rouge'
 }

@@ -71,7 +71,7 @@ export default function AdminParticipants() {
       <div className="tableau-scroll">
         <table>
           <thead>
-            <tr><th>Nom</th><th>Identifiant</th><th>Email</th><th>Rôle</th><th>Inscriptions</th><th>Candidatures</th><th>Actions</th></tr>
+            <tr><th>Nom</th><th>Identifiant</th><th>Email</th><th>Rôle</th><th>Inscriptions</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {utilisateurs.map(v => (
@@ -81,7 +81,6 @@ export default function AdminParticipants() {
                 <td>{v.email}</td>
                 <td><span className={'badge ' + (v.role === 'ADMIN' ? 'badge-violet' : '')}>{v.role === 'ADMIN' ? 'Admin' : 'Visiteur'}</span></td>
                 <td>{v.nbInscriptions}</td>
-                <td>{v.nbCandidatures}</td>
                 <td>
                   <div className="actions">
                     <button className="btn btn-contour btn-petit" onClick={() => voir(v)}>Voir</button>

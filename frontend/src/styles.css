@@ -435,6 +435,10 @@ h1, h2, h3 {
   margin: 0 0 28px;
 }
 
+.specialite + .specialite {
+  margin-top: 48px;
+}
+
 .titre-page {
   color: var(--violet);
   font-size: 32px;

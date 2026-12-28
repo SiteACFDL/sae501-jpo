@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
-import { formatDateCourte, LIBELLES_STATUT, COULEURS_STATUT } from '../../utils'
+import { SITES } from '../../utils'
 
-const VIDE = { intitule: '', description: '', niveau: 'Bac+3', dureeAnnees: 3 }
+const VIDE = { specialite: '', intitule: '', description: '', site: SITES[0], niveau: 'Bac+3', dureeAnnees: 3 }
 
 export default function AdminFormations() {
   const [formations, setFormations] = useState([])
-  const [candidatures, setCandidatures] = useState([])
   const [form, setForm] = useState(null)
   const [erreur, setErreur] = useState('')
 
   function charger() {
     api('/formations').then(setFormations).catch(e => setErreur(e.message))
-    api('/admin/candidatures').then(setCandidatures)
   }
 
   useEffect(() => {
@@ -34,7 +32,7 @@ export default function AdminFormations() {
   }
 
   async function supprimer(f) {
-    if (!window.confirm('Supprimer « ' + f.intitule + ' » et ses candidatures ?')) return
+    if (!window.confirm('Supprimer « ' + f.intitule + ' » ?')) return
     await api('/admin/formations/' + f.id, { method: 'DELETE' })
     charger()
   }
@@ -50,18 +48,19 @@ export default function AdminFormations() {
 
       {erreur && !form && <div className="erreur">{erreur}</div>}
 
-      <div className="tableau-scroll" style={{ marginBottom: 40 }}>
+      <div className="tableau-scroll">
         <table>
           <thead>
-            <tr><th>Intitulé</th><th>Niveau</th><th>Durée</th><th>Candidatures</th><th>Actions</th></tr>
+            <tr><th>Spécialité</th><th>Parcours</th><th>Site</th><th>Niveau</th><th>Durée</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {formations.map(f => (
               <tr key={f.id}>
+                <td>{f.specialite}</td>
                 <td>{f.intitule}</td>
+                <td>{f.site}</td>
                 <td>{f.niveau}</td>
                 <td>{f.dureeAnnees} an(s)</td>
-                <td>{f.nbCandidatures}</td>
                 <td>
                   <div className="actions">
                     <button className="btn btn-petit" onClick={() => { setErreur(''); setForm({ ...f, description: f.description || '' }) }}>Modifier</button>
@@ -74,36 +73,20 @@ export default function AdminFormations() {
         </table>
       </div>
 
-      <h2 className="titre-section">Candidatures reçues</h2>
-      {candidatures.length === 0 && <p className="vide">Aucune candidature envoyée.</p>}
-      {candidatures.length > 0 && (
-        <div className="tableau-scroll">
-          <table>
-            <thead>
-              <tr><th>Candidat</th><th>Email</th><th>Formation</th><th>Date d'envoi</th><th>Statut</th></tr>
-            </thead>
-            <tbody>
-              {candidatures.map(c => (
-                <tr key={c.id}>
-                  <td>{c.utilisateur.prenom} {c.utilisateur.nom}</td>
-                  <td>{c.utilisateur.email}</td>
-                  <td>{c.formation.intitule}</td>
-                  <td>{formatDateCourte(c.dateDepot)}</td>
-                  <td><span className={'badge ' + COULEURS_STATUT[c.statut]}>{LIBELLES_STATUT[c.statut]}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
       {form && (
         <div className="modale-fond">
           <form className="modale" onSubmit={enregistrer}>
             <h2>{form.id ? 'Modifier la formation' : 'Nouvelle formation'}</h2>
             {erreur && <div className="erreur">{erreur}</div>}
-            <div className="champ"><label>Intitulé *</label><input name="intitule" value={form.intitule} onChange={changer} required maxLength={150} /></div>
+            <div className="champ"><label>Spécialité *</label><input name="specialite" value={form.specialite} onChange={changer} required maxLength={100} placeholder="BUT ..." /></div>
+            <div className="champ"><label>Parcours *</label><input name="intitule" value={form.intitule} onChange={changer} required maxLength={150} /></div>
             <div className="champ"><label>Description</label><textarea name="description" rows="4" value={form.description} onChange={changer} /></div>
+            <div className="champ">
+              <label>Site *</label>
+              <select name="site" value={form.site} onChange={changer} required>
+                {SITES.map(s => <option key={s}>{s}</option>)}
+              </select>
+            </div>
             <div className="ligne-champs">
               <div className="champ"><label>Niveau *</label><input name="niveau" value={form.niveau} onChange={changer} required maxLength={50} /></div>
               <div className="champ"><label>Durée (années) *</label><input type="number" min="1" max="8" name="dureeAnnees" value={form.dureeAnnees} onChange={changer} required /></div>

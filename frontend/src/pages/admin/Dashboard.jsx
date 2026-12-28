@@ -36,7 +36,6 @@ export default function Dashboard() {
     ['Présents', stats.nbPresents],
     ['Comptes', stats.nbComptes],
     ['Distance moyenne', stats.distanceMoyenne + ' km'],
-    ['Candidatures', stats.nbCandidatures],
     ['Réponses au quiz', stats.nbParticipationsQuiz]
   ]
 

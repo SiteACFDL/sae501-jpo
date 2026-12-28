@@ -8,14 +8,12 @@ export default function MonEspace() {
   const { user } = useAuth()
   const [onglet, setOnglet] = useState('itineraire')
   const [inscriptions, setInscriptions] = useState([])
-  const [candidatures, setCandidatures] = useState([])
   const [participations, setParticipations] = useState([])
   const [quiz, setQuiz] = useState([])
   const [erreur, setErreur] = useState('')
 
   useEffect(() => {
     api('/inscriptions').then(setInscriptions)
-    api('/candidatures').then(setCandidatures)
     api('/participations').then(setParticipations)
     api('/quiz').then(setQuiz)
   }, [])
@@ -43,25 +41,14 @@ export default function MonEspace() {
     api('/inscriptions').then(setInscriptions)
   }
 
-  async function actionCandidature(candidature, action) {
-    setErreur('')
-    try {
-      await api('/candidatures/' + candidature.id + '/' + action, { method: 'POST' })
-      api('/candidatures').then(setCandidatures)
-    } catch (err) {
-      setErreur(err.message)
-    }
-  }
-
   return (
     <div className="conteneur">
       <div className="fil-ariane"><Link to="/">Accueil</Link> / Mon espace</div>
       <h1 className="titre-page">Bonjour {user.prenom}</h1>
-      <p className="sous-titre">Retrouvez votre itinéraire de visite, vos candidatures et vos questionnaires.</p>
+      <p className="sous-titre">Retrouvez votre itinéraire de visite et vos questionnaires.</p>
 
       <div className="onglets">
         <button className={onglet === 'itineraire' ? 'actif' : ''} onClick={() => setOnglet('itineraire')}>Mon itinéraire</button>
-        <button className={onglet === 'candidatures' ? 'actif' : ''} onClick={() => setOnglet('candidatures')}>Mes candidatures</button>
         <button className={onglet === 'quiz' ? 'actif' : ''} onClick={() => setOnglet('quiz')}>Questionnaires</button>
       </div>
 
@@ -93,40 +80,6 @@ export default function MonEspace() {
               </ol>
             </>
           )}
-        </>
-      )}
-
-      {onglet === 'candidatures' && (
-        <>
-          {candidatures.length === 0 ? (
-            <p className="vide">Aucune candidature. <Link to="/formations">Voir les formations</Link></p>
-          ) : (
-            <div className="tableau-scroll">
-              <table>
-                <thead>
-                  <tr><th>Formation</th><th>Statut</th><th>Date d'envoi</th><th>Actions</th></tr>
-                </thead>
-                <tbody>
-                  {candidatures.map(c => (
-                    <tr key={c.id}>
-                      <td>{c.formation.intitule}</td>
-                      <td><span className={'badge ' + COULEURS_STATUT[c.statut]}>{LIBELLES_STATUT[c.statut]}</span></td>
-                      <td>{formatDateCourte(c.dateDepot)}</td>
-                      <td className="actions">
-                        {c.statut === 'BROUILLON' && (
-                          <button className="btn btn-vert btn-petit" onClick={() => actionCandidature(c, 'soumettre')}>Envoyer</button>
-                        )}
-                        {c.statut !== 'ANNULEE' && (
-                          <button className="btn btn-danger btn-petit" onClick={() => actionCandidature(c, 'annuler')}>Annuler</button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p className="meta" style={{ marginTop: 16 }}>Une candidature envoyée ne vaut pas admission à la formation.</p>
         </>
       )}
 

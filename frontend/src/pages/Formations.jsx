@@ -1,39 +1,28 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api'
-import { useAuth } from '../AuthContext'
-import { LIBELLES_STATUT, COULEURS_STATUT } from '../utils'
 import { photos } from '../photos'
 import BandeauPage from '../components/BandeauPage'
 import Reveal from '../components/Reveal'
 
+const FILTRES = [
+  { valeur: 'Meaux', libelle: 'À Meaux' },
+  { valeur: 'Champs-sur-Marne', libelle: 'À Champs-sur-Marne' },
+  { valeur: '', libelle: 'Toutes' }
+]
+
 export default function Formations() {
-  const { user } = useAuth()
   const [formations, setFormations] = useState([])
-  const [candidatures, setCandidatures] = useState([])
-  const [message, setMessage] = useState('')
+  const [filtre, setFiltre] = useState('Meaux')
   const [erreur, setErreur] = useState('')
 
   useEffect(() => {
     api('/formations').then(setFormations).catch(e => setErreur(e.message))
   }, [])
 
-  useEffect(() => {
-    if (user) api('/candidatures').then(setCandidatures)
-    else setCandidatures([])
-  }, [user])
-
-  async function candidater(formation) {
-    setErreur('')
-    setMessage('')
-    try {
-      await api('/candidatures', { method: 'POST', body: { formationId: formation.id } })
-      setMessage('Brouillon de candidature créé. Vous pouvez l\'envoyer depuis votre espace.')
-      api('/candidatures').then(setCandidatures)
-    } catch (err) {
-      setErreur(err.message)
-    }
-  }
+  // une formation présente sur les deux sites apparaît dans les deux filtres
+  const surLeSite = site => formations.filter(f => !site || f.site?.includes(site))
+  const affichees = surLeSite(filtre)
+  const specialites = [...new Set(affichees.map(f => f.specialite))]
 
   return (
     <>
@@ -41,36 +30,44 @@ export default function Formations() {
         photo={photos.standEtudiants}
         titre="Nos formations"
         ariane="Formations"
-        sousTitre="Les parcours du BUT Métiers du Multimédia et de l'Internet."
+        sousTitre="Les BUT de l'IUT, leurs parcours et le site où ils sont proposés."
       />
-      <div className="conteneur section">
-        {message && <div className="succes">{message} <Link to="/mon-espace">Mon espace</Link></div>}
-        {erreur && <div className="erreur">{erreur}</div>}
+      <section className="section">
+        <div className="conteneur">
+          {erreur && <div className="erreur">{erreur}</div>}
 
-        <div className="grille">
-          {formations.map((f, i) => {
-            const candidature = candidatures.find(c => c.formation.id === f.id && c.statut !== 'ANNULEE')
-            return (
-              <Reveal className="carte carte-survol" delai={i} key={f.id}>
-                <span className="badge badge-vert" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
-                  {f.niveau} - {f.dureeAnnees} an{f.dureeAnnees > 1 ? 's' : ''}
-                </span>
-                <h3>{f.intitule}</h3>
-                <p>{f.description}</p>
-                <div className="bas">
-                  {!user && <Link to="/connexion" className="btn btn-petit">Se connecter pour candidater</Link>}
-                  {user && !candidature && <button className="btn btn-petit" onClick={() => candidater(f)}>Candidater</button>}
-                  {candidature && (
-                    <span className={'badge ' + COULEURS_STATUT[candidature.statut]}>
-                      Candidature : {LIBELLES_STATUT[candidature.statut]}
-                    </span>
-                  )}
-                </div>
-              </Reveal>
-            )
-          })}
+          <p>
+            L'IUT a deux sites : Meaux, où se déroule la JPO, et Champs-sur-Marne. Le parcours se choisit à partir de la 2e année.
+            Tous les détails sont sur le <a href="https://formations.univ-gustave-eiffel.fr/bachelor-universitaire-de-technologie" target="_blank" rel="noreferrer">site de l'université</a>.
+          </p>
+
+          <div className="onglets">
+            {FILTRES.map(({ valeur, libelle }) => (
+              <button key={libelle} type="button" className={filtre === valeur ? 'actif' : ''} aria-pressed={filtre === valeur} onClick={() => setFiltre(valeur)}>
+                {libelle} ({surLeSite(valeur).length})
+              </button>
+            ))}
+          </div>
+
+          {specialites.map(specialite => (
+            <div className="specialite" key={specialite}>
+              <h2 className="titre-section">{specialite}</h2>
+              <div className="grille">
+                {affichees.filter(f => f.specialite === specialite).map((f, i) => (
+                  <Reveal className="carte" delai={i} key={f.id}>
+                    <h3>{f.intitule}</h3>
+                    <p>{f.description}</p>
+                    <div className="bas">
+                      <span className="badge badge-vert">{f.site}</span>
+                      <span className="meta">{f.niveau} - {f.dureeAnnees} an{f.dureeAnnees > 1 ? 's' : ''}</span>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
     </>
   )
 }
