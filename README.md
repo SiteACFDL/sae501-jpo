@@ -96,12 +96,12 @@ validation des données (Bean Validation) et contraintes d'unicité en base (uti
 
 | Activité | Tâches | Responsable | Échéance | État |
 |---|---|---|---|---|
-| 1 - Cadrage | Note de cadrage, carte mentale, rôles de l'équipe | | | |
-| 2 - Conception | Mockup Figma, analyse des besoins | | | |
-| 3 - Base de données | Diagramme de classes, entités JPA, contraintes | | | |
-| 2 - Back-end | Authentification et rôles | | | |
-| 2 - Back-end | Inscriptions, participants, événements, ressources | | | |
-| 2 - Back-end | Statistiques, commentaires, questionnaires | | | |
-| 4 - Intégration | Front React, appels API, tests d'intégration | | | |
-| 4 - Intégration | Visite virtuelle (export WebGL Unity) | | | |
-| 5 - Hébergement | Mise en ligne, base de données, fixtures, QR Code | | | |
+| 1 - Cadrage | Note de cadrage, carte mentale, rôles de l'équipe | Alexis Thevin | Mi-novembre | Fait |
+| 2 - Conception | Mockup Figma, analyse des besoins | Imene Lachab | Fin novembre | Fait |
+| 3 - Base de données | Diagramme de classes, entités JPA, contraintes | Kilian Corpet (diagramme), Imene Lachab et Ylan-Tamta Tchugomtseu (entités) | Décembre | En cours (diagramme à finaliser) |
+| 2 - Back-end | Authentification et rôles | Imene Lachab | Décembre | Fait |
+| 2 - Back-end | Inscriptions, participants, événements, ressources | Imene Lachab, Ylan-Tamta Tchugomtseu (ressources) | Décembre | Fait |
+| 2 - Back-end | Statistiques, commentaires, questionnaires | Alexis Thevin, Ylan-Tamta Tchugomtseu (commentaires) | Décembre | Fait |
+| 4 - Intégration | Front React, appels API, tests d'intégration | Kilian Corpet et Alexis Thevin (front), Alexis Thevin (tests) | Fin décembre | Fait |
+| 4 - Intégration | Visite en réalité augmentée (application Android Unity) | Ylan-Tamta Tchugomtseu (application), Imene Lachab (page du site) | Fin décembre | Fait |
+| 5 - Hébergement | Mise en ligne, base de données, fixtures, QR Code | Alexis Thevin, Imene Lachab (Docker) | Fin décembre | Fait |
