@@ -98,7 +98,7 @@ validation des données (Bean Validation) et contraintes d'unicité en base (uti
 |---|---|---|---|---|
 | 1 - Cadrage | Note de cadrage, carte mentale, rôles de l'équipe | Alexis Thevin | Mi-novembre | Fait |
 | 2 - Conception | Mockup Figma, analyse des besoins | Imene Lachab | Fin novembre | Fait |
-| 3 - Base de données | Diagramme de classes, entités JPA, contraintes | Kilian Corpet (diagramme), Imene Lachab et Ylan-Tamta Tchugomtseu (entités) | Décembre | En cours (diagramme à finaliser) |
+| 3 - Base de données | Diagramme de classes, entités JPA, contraintes | Kilian Corpet (diagramme), Imene Lachab et Ylan-Tamta Tchugomtseu (entités) | Décembre | Fait |
 | 2 - Back-end | Authentification et rôles | Imene Lachab | Décembre | Fait |
 | 2 - Back-end | Inscriptions, participants, événements, ressources | Imene Lachab, Ylan-Tamta Tchugomtseu (ressources) | Décembre | Fait |
 | 2 - Back-end | Statistiques, commentaires, questionnaires | Alexis Thevin, Ylan-Tamta Tchugomtseu (commentaires) | Décembre | Fait |
