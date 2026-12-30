@@ -25,7 +25,7 @@ export default function Header() {
   const fermer = () => setOuvert(false)
 
   return (
-    <header className={'header' + (defile ? ' defile' : '')}>
+    <header className={'header' + (defile ? ' defile' : '') + (user ? ' connecte' : '')}>
       <div className="conteneur header-inner">
         <Link to="/" className="header-logo" onClick={fermer}>
           <img src={logo} alt="Université Gustave Eiffel - IUT" />
